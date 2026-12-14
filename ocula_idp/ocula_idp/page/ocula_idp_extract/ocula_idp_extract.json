@@ -1,0 +1,10 @@
+{
+ "doctype": "Page",
+ "name": "ocula-idp-extract",
+ "page_name": "ocula-idp-extract",
+ "title": "Ocula IDP",
+ "module": "Ocula IDP",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [{"role": "System Manager"}]
+}

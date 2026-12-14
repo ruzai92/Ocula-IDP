@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocula IDP - four parts, one flow</title>
+<style>
+  :root { --bg:#070b17; --cyan:#35e6ff; --mag:#ff4fd8; --lime:#b6ff3d; --amber:#ffb62e; --txt:#e6f3ff; --dim:#8aa3c0; --glass:rgba(255,255,255,.07); --edge:rgba(255,255,255,.18) }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--bg); color:var(--txt); font:15px/1.5 "Segoe UI",system-ui,sans-serif; min-height:100vh; overflow-x:hidden }
+  .orb { position:fixed; border-radius:50%; filter:blur(90px); opacity:.55; z-index:0; pointer-events:none }
+  .o1 { width:460px; height:460px; background:#7a2cff; top:-120px; left:-100px } .o2 { width:420px; height:420px; background:#00b7ff; top:30%; right:-120px } .o3 { width:380px; height:380px; background:#ff3db8; bottom:-120px; left:25% }
+  .wrap { max-width:1180px; margin:0 auto; padding:26px 22px 40px; position:relative; z-index:1 }
+  .mono { font-family:Consolas,"Courier New",monospace }
+  header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; color:var(--dim); font-size:12px; letter-spacing:.2em; text-transform:uppercase } header b { color:var(--lime) }
+  h1 { font-size:clamp(34px,6vw,64px); line-height:1; margin:14px 0 6px; font-weight:800; letter-spacing:-.03em; background:linear-gradient(90deg,var(--cyan),#fff 50%,var(--mag)); -webkit-background-clip:text; background-clip:text; color:transparent }
+  .sub { font-size:clamp(15px,1.8vw,19px); color:#fff; max-width:820px } .sub em { color:var(--lime); font-style:normal }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 14px }
+  .tab { background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--edge); color:var(--dim); font:600 12px Consolas,monospace; letter-spacing:.14em; text-transform:uppercase; padding:9px 16px; border-radius:999px; cursor:pointer; transition:.15s }
+  .tab:hover { color:#fff } .tab.on { color:#06101f; background:linear-gradient(90deg,var(--cyan),#9ff3ff); border-color:transparent; box-shadow:0 0 22px rgba(53,230,255,.5) }
+  .panel { display:none } .panel.on { display:block; animation:rise .4s both } @keyframes rise { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+
+  .parts { display:grid; grid-template-columns:1fr 1fr; gap:16px } @media (max-width:860px) { .parts { grid-template-columns:1fr } }
+  .glass { background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04)); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); border:1px solid var(--edge); border-radius:20px; padding:18px 20px; box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25); position:relative; transition:transform .2s, box-shadow .2s }
+  .glass:hover { transform:translateY(-2px); box-shadow:0 16px 50px rgba(0,0,0,.45),0 0 30px rgba(53,230,255,.15),inset 0 1px 0 rgba(255,255,255,.3) }
+  .glass h2 { font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--cyan); margin-bottom:12px; display:flex; align-items:center; gap:8px } .glass h2::before { content:attr(data-n); background:linear-gradient(135deg,var(--mag),#7a2cff); color:#fff; border-radius:8px; padding:1px 7px; letter-spacing:0 }
+  .hint { font-size:12.5px; color:var(--dim); margin-top:10px }
+  .drop { border:2px dashed rgba(255,255,255,.3); border-radius:16px; padding:22px 12px; text-align:center; cursor:pointer; transition:.15s } .drop:hover { border-color:var(--cyan); background:rgba(53,230,255,.08) }
+  .drop.has { border-style:solid; border-color:var(--lime) }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px } .opt label { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); display:block; margin-bottom:4px }
+  .seg { display:flex; gap:4px; flex-wrap:wrap } .seg span { padding:4px 11px; border-radius:999px; border:1px solid var(--edge); font-size:12.5px; cursor:pointer; color:var(--dim); background:rgba(255,255,255,.04) } .seg span.on { color:#06101f; background:var(--cyan); border-color:transparent; font-weight:600 }
+  .btn { display:inline-block; padding:8px 18px; border-radius:12px; border:1px solid var(--edge); background:rgba(255,255,255,.08); color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:.15s } .btn:hover { background:rgba(255,255,255,.16) }
+  .btn.p { background:linear-gradient(135deg,#2490ef,#35e6ff); color:#04101f; border-color:transparent; box-shadow:0 0 20px rgba(53,230,255,.4) } .btn.off { opacity:.4; pointer-events:none }
+  .btns { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap }
+  .prog { height:8px; background:rgba(255,255,255,.12); border-radius:6px; overflow:hidden; margin-top:12px } .prog i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--mag)); transition:width .5s }
+  .fields { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:4px }
+  .f { border:1px solid var(--edge); border-radius:12px; padding:8px 10px; background:rgba(255,255,255,.05); cursor:pointer; transition:.15s; animation:rise .4s both } .f:hover,.f.on { border-color:var(--cyan); background:rgba(53,230,255,.1); box-shadow:0 0 16px rgba(53,230,255,.25) }
+  .f .l { font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim) } .f .v { font-weight:600; font-size:14px; margin:2px 0 5px; word-break:break-word }
+  .f .b { height:5px; background:rgba(255,255,255,.14); border-radius:4px; overflow:hidden } .f .b i { display:block; height:100%; width:0; border-radius:4px; transition:width .8s } .f .pc { font-size:11px; color:var(--dim); margin-top:3px }
+  .chk { font-size:10px; background:rgba(255,182,46,.2); color:var(--amber); border-radius:8px; padding:0 6px; margin-left:4px }
+  .empty { color:var(--dim); font-size:13px; padding:20px 4px; text-align:center }
+  .src { font:12px Consolas,monospace; color:var(--lime); margin-top:10px; min-height:18px }
+  .rcpt { background:#fff; color:#222; border-radius:10px; padding:14px 12px; font:12px/1.55 Consolas,monospace; box-shadow:0 8px 24px rgba(0,0,0,.4); max-width:330px; margin:0 auto; position:relative; overflow:hidden }
+  .rcpt .c { text-align:center; font-weight:700 } .rcpt hr { border:0; border-top:1px dashed #aaa; margin:6px 0 } .rcpt .r { display:flex; justify-content:space-between }
+  .rcpt .ln { padding:0 3px; border-radius:3px; transition:.2s } .rcpt .ln.hi { background:#fff08a; box-shadow:0 0 0 2px #ffd400 }
+  .rcpt.scan::after { content:""; position:absolute; left:0; right:0; height:3px; background:var(--cyan); box-shadow:0 0 14px var(--cyan); animation:sc 1.2s linear infinite } @keyframes sc { from { top:0 } to { top:100% } }
+  .ph { text-align:center; color:var(--dim); padding:34px 10px; border:1px dashed rgba(255,255,255,.2); border-radius:12px; font-size:13px }
+  .bar { margin:10px 0 } .lbl { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px } .track { height:12px; background:rgba(255,255,255,.1); border-radius:8px; overflow:hidden } .tf { height:100%; width:0; border-radius:8px; transition:width 1.3s cubic-bezier(.2,.8,.2,1) }
+  .f1 { background:linear-gradient(90deg,#1b6a8f,var(--cyan)) } .f2 { background:linear-gradient(90deg,#6b2a8f,var(--mag)) } .f3 { background:linear-gradient(90deg,#4f8f1b,var(--lime)); box-shadow:0 0 14px rgba(182,255,61,.45) }
+  .note { font-size:12.5px; color:var(--dim); margin-top:8px }
+  ul.t { list-style:none } ul.t li { padding:5px 0 5px 18px; position:relative; border-bottom:1px solid rgba(255,255,255,.08); font-size:14px } ul.t li::before { content:"\25B8"; color:var(--mag); position:absolute; left:2px }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px } .chip { border:1px solid var(--edge); padding:3px 10px; border-radius:999px; font:12px Consolas,monospace; color:var(--cyan); background:rgba(53,230,255,.07) } .chip.warn { color:var(--amber); border-style:dashed } .chip.soon { color:var(--mag); border-style:dashed }
+  footer { margin-top:20px; color:var(--dim); font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px }
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="wrap">
+  <header class="mono"><span><b>&#9632;</b> Ocula IDP &middot; a page inside your own Frappe site</span><span>OCR &middot; RULES &middot; OPTIONAL AI</span></header>
+  <h1>OCULA IDP</h1>
+  <p class="sub">Four parts of one screen. <em>Choose a file, set the options, read the result, check it against the attachment.</em> A person confirms.</p>
+
+  <nav class="tabs" id="tabs"><span class="tab on" data-p="p1">01 The four parts</span><span class="tab" data-p="p2">02 Honest numbers</span><span class="tab" data-p="p3">03 Plugs in</span><span class="tab" data-p="p4">04 Privacy &amp; next</span></nav>
+
+  <div class="panel on" id="p1">
+    <div class="parts">
+      <div class="glass"><h2 data-n="1">File card</h2>
+        <div class="drop" id="drop"><div style="font-size:28px;line-height:1">&#128196;</div><b id="dropT">Click to choose a file</b>
+          <div class="hint" style="margin-top:4px">PDF, JPG, PNG, Excel or CSV. The file stays on your own server.</div></div>
+        <div class="hint" id="fname">Demo file: made-up receipt.</div></div>
+
+      <div class="glass"><h2 data-n="2">Filter / options</h2>
+        <div class="opts">
+          <div class="opt"><label>OCR language</label><div class="seg"><span class="on">eng + msa</span><span>eng</span><span>msa</span></div></div>
+          <div class="opt"><label>Scan quality</label><div class="seg"><span>200</span><span class="on">300</span><span>400</span></div></div>
+          <div class="opt"><label>Second OCR look</label><div class="seg"><span class="on">When unsure</span><span>Off</span></div></div>
+          <div class="opt"><label>Read with</label><div class="seg" id="modeseg"><span class="on">OCR + rules</span><span>AI directly</span></div></div>
+        </div>
+        <div class="btns"><span class="btn p off" id="go">Extract</span><span class="btn off" id="clr">Clear</span></div>
+        <div class="prog"><i id="pf"></i></div><div class="hint" id="pm">Choose a file first.</div></div>
+
+      <div class="glass"><h2 data-n="3">Output</h2>
+        <div id="out"><div class="empty">Fields appear here, each with a confidence %.<br>Click a field to see where it was read from.</div></div>
+        <div class="src" id="src"></div></div>
+
+      <div class="glass"><h2 data-n="4">Attachment</h2>
+        <div id="att"><div class="ph">The uploaded page shows here, beside the fields.</div></div>
+        <div class="hint">The line a field came from lights up when you click it in Output.</div></div>
+    </div>
+    <p class="hint">Percentages are <b>estimates</b>, not accuracy. "AI directly" skips OCR, asks first because it costs tokens, and shows "AI-read, check" instead of a %. All data here is invented.</p>
+  </div>
+
+  <div class="panel" id="p2"><div class="glass" style="max-width:760px"><h2 data-n="%">Honest numbers</h2>
+    <div class="bar"><div class="lbl"><span>Tesseract alone</span><b>68.5%</b></div><div class="track"><div class="tf f1" data-w="68.5"></div></div></div>
+    <div class="bar"><div class="lbl"><span>+ second OCR engine fills gaps</span><b>73.0%</b></div><div class="track"><div class="tf f2" data-w="73"></div></div></div>
+    <div class="bar"><div class="lbl"><span>+ higher confidence wins</span><b>79.0%</b></div><div class="track"><div class="tf f3" data-w="79"></div></div></div>
+    <p class="note">50 public receipts, 200 fields (shop, date, total, address). Not your receipts: measure yours with <span class="mono">--labels</span>. About 1 in 5 fields is still wrong, so a person confirms.</p></div></div>
+
+  <div class="panel" id="p3"><div class="glass" style="max-width:760px"><h2 data-n="&#8644;">Plugs into other modules</h2>
+    <p>Ocula only extracts. The module that calls it decides which fields it needs and where they go.</p>
+    <div class="chips"><span class="chip">REST API ocula_idp.api.*</span><span class="chip">MCP server</span><span class="chip">Command line + CSV</span></div>
+    <div class="chips"><span class="chip warn">Expense Claim: not yet connected</span><span class="chip warn">BYOD: not yet connected</span></div>
+    <p class="note">Nothing is auto-submitted.</p></div></div>
+
+  <div class="panel" id="p4"><div class="glass" style="max-width:760px"><h2 data-n="&#9919;">Data stays with you</h2>
+    <ul class="t"><li>Private files, type / size / signature checks, auto-deleted.</li><li>AI is <b>off by default</b>; image scan needs its own consent.</li><li>Each AI click logs tokens and cost (a scan is about 37k tokens in).</li><li>No antivirus yet.</li></ul>
+    <div class="chips"><span class="chip soon">Next: surat rasmi</span><span class="chip soon">invitation letters</span></div></div></div>
+
+  <footer class="mono"><span>PDF text layer &middot; Tesseract (eng + msa) &middot; RapidOCR second look &middot; optional AI vision</span><span>Numbers measured on public sample receipts, not on your data.</span></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { document.querySelectorAll(".tab,.panel").forEach(x => x.classList.remove("on")); b.classList.add("on"); const p = $(b.dataset.p); p.classList.add("on"); p.querySelectorAll(".tf").forEach(e => { e.style.width = "0"; requestAnimationFrame(() => setTimeout(() => e.style.width = e.dataset.w + "%", 40)); }); });
+document.querySelectorAll(".seg").forEach(s => s.querySelectorAll("span").forEach(o => o.onclick = () => { s.querySelectorAll("span").forEach(x => x.classList.remove("on")); o.classList.add("on"); }));
+
+const DATA = [
+  ["Shop","KEDAI CONTOH SDN BHD",70,"l1","line 1: KEDAI CONTOH SDN BHD (company word found)"],
+  ["Company no.","123456-A",80,"l2","line 2: (123456-A)"],
+  ["Address","12 JALAN CONTOH, KOTA KINABALU",60,"l3","line 3: 12 JALAN CONTOH, KOTA KINABALU"],
+  ["Date","2026-03-12",90,"l4","line 4: Tarikh: 12/03/2026"],
+  ["Receipt no.","R-20417",80,"l5","line 5: No. Resit: R-20417"],
+  ["Subtotal","13.50",80,"l6","line 7: SUBTOTAL 13.50"],
+  ["Tax (SST)","0.00",80,"l7","line 8: SST (0%) 0.00"],
+  ["Total","13.50",90,"l8","line 9: JUMLAH RM 13.50 (matches cash - change)"],
+  ["Amount paid","20.00",70,"l9","line 10: TUNAI 20.00"],
+  ["Change","6.50",75,"l10","line 11: BAKI 6.50"]
+];
+const col = p => p >= 80 ? "#34e08a" : p >= 60 ? "#ffb62e" : "#ff5a5a";
+const RC = `<div class="rcpt" id="rc"><div class="c"><span class="ln" id="l1">KEDAI CONTOH SDN BHD</span></div><div class="c"><span class="ln" id="l2">(123456-A)</span></div><div class="c"><span class="ln" id="l3">12 JALAN CONTOH, KOTA KINABALU</span></div><hr>
+<div><span class="ln" id="l4">Tarikh: 12/03/2026</span></div><div><span class="ln" id="l5">No. Resit: R-20417</span></div><hr>
+<div class="r"><span>Nasi Lemak</span><span>8.00</span></div><div class="r"><span>Teh Tarik</span><span>5.50</span></div><hr>
+<div class="r"><span class="ln" id="l6">SUBTOTAL</span><span>13.50</span></div><div class="r"><span class="ln" id="l7">SST (0%)</span><span>0.00</span></div><div class="r"><b class="ln" id="l8">JUMLAH RM</b><b>13.50</b></div><div class="r"><span class="ln" id="l9">TUNAI</span><span>20.00</span></div><div class="r"><span class="ln" id="l10">BAKI</span><span>6.50</span></div></div>`;
+let file = false, running = false;
+const aiMode = () => $("modeseg").querySelector(".on").textContent === "AI directly";
+
+$("drop").onclick = () => { if (running) return; file = true; $("drop").classList.add("has"); $("dropT").textContent = "sample_receipt.jpg attached"; $("fname").textContent = "1 file, 84 KB. Now press Extract."; $("att").innerHTML = RC; $("go").classList.remove("off"); $("clr").classList.remove("off"); $("pm").textContent = "Ready."; };
+$("clr").onclick = () => { if (running) return; file = false; $("drop").classList.remove("has"); $("dropT").textContent = "Click to choose a file"; $("fname").textContent = "Demo file: made-up receipt."; $("att").innerHTML = '<div class="ph">The uploaded page shows here, beside the fields.</div>'; $("out").innerHTML = '<div class="empty">Fields appear here, each with a confidence %.<br>Click a field to see where it was read from.</div>'; $("src").textContent = ""; $("pf").style.width = "0"; $("pm").textContent = "Choose a file first."; $("go").classList.add("off"); $("clr").classList.add("off"); };
+$("go").onclick = () => {
+  if (!file || running) return;
+  const ai = aiMode();
+  if (ai && !confirm("Demo: the page image would go to your AI provider (about 37,000 tokens per page). Continue?")) return;
+  running = true; $("out").innerHTML = '<div class="empty">Working&hellip;</div>'; $("src").textContent = ""; $("rc").classList.add("scan");
+  const steps = ai ? [[40,"The AI is reading the page image (no OCR)"],[90,"Checking the answer"]] : [[10,"Reading file"],[30,"Checking orientation"],[55,"Reading text"],[75,"Second look where unsure"],[92,"Detecting fields"]];
+  let i = 0;
+  const next = () => {
+    if (i >= steps.length) { $("pf").style.width = "100%"; $("pm").textContent = "Done."; $("rc").classList.remove("scan"); show(ai); running = false; return; }
+    $("pf").style.width = steps[i][0] + "%"; $("pm").textContent = steps[i][1]; i++; setTimeout(next, 620);
+  };
+  next();
+};
+function show(ai) {
+  $("out").innerHTML = '<div class="fields">' + DATA.map(([l,v,p,id,s], k) => `<div class="f" data-id="${id}" data-s="${s}" style="animation-delay:${k*50}ms"><div class="l">${l}${ai ? '<span class="chk">AI-read, check</span>' : p < 65 ? '<span class="chk">check</span>' : ""}</div><div class="v">${v}</div>${ai ? "" : `<div class="b"><i data-w="${p}" style="background:${col(p)}"></i></div><div class="pc">${p}% confidence</div>`}</div>`).join("") + '</div><div class="hint">' + (ai ? "gpt-4o-mini &middot; the page image was sent, no OCR &middot; about 14,900 tokens." : "10 of 21 fields found. Not found: Time, Customer, Items, Discount&hellip;") + '</div>';
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll("#out .b i").forEach(e => e.style.width = e.dataset.w + "%"), 60));
+  document.querySelectorAll("#out .f").forEach(f => f.onclick = () => {
+    const on = f.classList.contains("on");
+    document.querySelectorAll("#out .f").forEach(x => x.classList.remove("on")); document.querySelectorAll(".ln").forEach(x => x.classList.remove("hi"));
+    if (on) { $("src").textContent = ""; return; }
+    f.classList.add("on"); $(f.dataset.id).classList.add("hi"); $("src").textContent = "Read from " + f.dataset.s;
+  });
+}
+</script>
+</body>
+</html>

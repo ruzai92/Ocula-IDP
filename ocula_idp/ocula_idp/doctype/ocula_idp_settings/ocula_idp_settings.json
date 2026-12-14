@@ -1,0 +1,225 @@
+{
+ "doctype": "DocType",
+ "name": "Ocula IDP Settings",
+ "module": "Ocula IDP",
+ "issingle": 1,
+ "custom": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "ocr_section",
+  "default_lang",
+  "default_dpi",
+  "default_psm",
+  "default_preprocess",
+  "auto_rotate",
+  "max_pages",
+  "keep_files_hours",
+  "rapid_section",
+  "rapidocr_python",
+  "custom_section",
+  "custom_fields",
+  "ai_section",
+  "ai_enabled",
+  "ai_provider",
+  "ai_model",
+  "ai_base_url",
+  "ai_api_key",
+  "ai_send_text_consent",
+  "ai_send_image_consent",
+  "ai_auto_scan",
+  "ai_max_chars",
+  "ai_extra_prompt",
+  "ai_price_in",
+  "ai_price_out",
+  "api_section",
+  "api_roles"
+ ],
+ "fields": [
+  {
+   "fieldname": "ocr_section",
+   "fieldtype": "Section Break",
+   "label": "OCR defaults"
+  },
+  {
+   "fieldname": "default_lang",
+   "fieldtype": "Data",
+   "label": "OCR language",
+   "default": "msa+eng",
+   "description": "Examples: msa+eng, eng, msa"
+  },
+  {
+   "fieldname": "default_dpi",
+   "fieldtype": "Select",
+   "label": "PDF scan DPI",
+   "options": "200\n300\n400",
+   "default": "300"
+  },
+  {
+   "fieldname": "default_psm",
+   "fieldtype": "Select",
+   "label": "Page reading mode",
+   "options": "6\n4\n3\n11",
+   "default": "6",
+   "description": "6 = single block of text (normal receipt)"
+  },
+  {
+   "fieldname": "keep_files_hours",
+   "fieldtype": "Int",
+   "label": "Keep uploaded files (hours)",
+   "default": "24",
+   "description": "Files uploaded on the Ocula Extract page are deleted after this many hours. 0 = delete right after extraction. Files that other modules supply are never deleted by Ocula."
+  },
+  {
+   "fieldname": "default_preprocess",
+   "fieldtype": "Check",
+   "label": "Clean the image first",
+   "default": "0"
+  },
+  {
+   "fieldname": "max_pages",
+   "fieldtype": "Int",
+   "label": "Max pages per file",
+   "default": "5",
+   "description": "Only the first N pages of a PDF are read (max 20). Fewer pages = faster. Empty or 0 = 5."
+  },
+  {
+   "fieldname": "auto_rotate",
+   "fieldtype": "Select",
+   "label": "Auto-rotate",
+   "options": "Images only\nAll pages\nOff",
+   "default": "Images only",
+   "description": "Fixes sideways photos by trying other rotations. It adds one extra OCR pass per page, so scanned PDFs (usually upright) are skipped by default."
+  },
+  {
+   "fieldname": "ai_section",
+   "fieldtype": "Section Break",
+   "label": "AI (optional, off by default)"
+  },
+  {
+   "fieldname": "ai_enabled",
+   "fieldtype": "Check",
+   "label": "Enable AI explanation",
+   "default": "0"
+  },
+  {
+   "fieldname": "ai_provider",
+   "fieldtype": "Select",
+   "label": "AI provider",
+   "options": "\nAnthropic\nOpenAI-compatible",
+   "depends_on": "ai_enabled",
+   "description": "OpenAI-compatible also covers local models (e.g. Ollama)."
+  },
+  {
+   "fieldname": "ai_model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "depends_on": "ai_enabled",
+   "description": "Exact model name as shown in your provider account."
+  },
+  {
+   "fieldname": "ai_base_url",
+   "fieldtype": "Data",
+   "label": "Base URL (optional)",
+   "depends_on": "ai_enabled",
+   "description": "Leave empty for the official provider. For a local model, e.g. http://localhost:11434/v1"
+  },
+  {
+   "fieldname": "ai_api_key",
+   "fieldtype": "Password",
+   "label": "API key",
+   "depends_on": "ai_enabled"
+  },
+  {
+   "fieldname": "ai_send_text_consent",
+   "fieldtype": "Check",
+   "label": "I agree that OCR text and detected fields are sent to the AI provider",
+   "depends_on": "ai_enabled",
+   "description": "Only text is sent, never the image or file. With a local model, data stays on your network."
+  },
+  {
+   "fieldname": "ai_send_image_consent",
+   "fieldtype": "Check",
+   "label": "I also agree that page images can be sent to the AI provider (\"Scan with AI\")",
+   "default": "0",
+   "depends_on": "ai_enabled",
+   "description": "Off by default. The whole page image is sent, including any names, IC or phone numbers printed on it. The model must support images (vision). With a local model, data stays on your network."
+  },
+  {
+   "fieldname": "ai_auto_scan",
+   "fieldtype": "Check",
+   "label": "Run the image scan by itself on doubtful results",
+   "default": "0",
+   "depends_on": "ai_send_image_consent",
+   "description": "Only when the rules find no total, or the amounts do not add up, or no shop name is found. Each run costs tokens (an image is about 37,000 input tokens). Needs the image consent."
+  },
+  {
+   "fieldname": "ai_max_chars",
+   "fieldtype": "Int",
+   "label": "Max characters of text sent",
+   "default": "6000",
+   "depends_on": "ai_enabled"
+  },
+  {
+   "fieldname": "ai_extra_prompt",
+   "fieldtype": "Small Text",
+   "label": "Extra instructions for the AI (optional)",
+   "depends_on": "ai_enabled"
+  },
+  {
+   "fieldname": "ai_price_in",
+   "fieldtype": "Float",
+   "label": "Price per 1M input tokens",
+   "depends_on": "ai_enabled",
+   "description": "Optional. Copy from your provider's price list (same currency you want to see). Empty = tokens are counted but no cost is shown."
+  },
+  {
+   "fieldname": "ai_price_out",
+   "fieldtype": "Float",
+   "label": "Price per 1M output tokens",
+   "depends_on": "ai_enabled"
+  },
+  {
+   "fieldname": "api_section",
+   "fieldtype": "Section Break",
+   "label": "API / Integration"
+  },
+  {
+   "fieldname": "api_roles",
+   "fieldtype": "Small Text",
+   "label": "Roles allowed to call the API",
+   "default": "System Manager",
+   "description": "One role per line. System Manager is always allowed. Other modules call ocula_idp.api.extract_file."
+  },
+  {
+   "fieldname": "rapid_section",
+   "fieldtype": "Section Break",
+   "label": "Second OCR engine (optional)"
+  },
+  {
+   "fieldname": "rapidocr_python",
+   "fieldtype": "Data",
+   "label": "Python of the RapidOCR environment",
+   "description": "Full path to the python of a separate virtualenv with rapidocr-onnxruntime installed. Leave empty to use Tesseract only. When set, RapidOCR reads a picture a second time only if Tesseract left a field empty, and fills just those fields (marked and listed in the remarks)."
+  },
+  {
+   "fieldname": "custom_section",
+   "fieldtype": "Section Break",
+   "label": "Custom fields"
+  },
+  {
+   "fieldname": "custom_fields",
+   "fieldtype": "Small Text",
+   "label": "Fields to look for",
+   "description": "Extra fields to look for on every document, one per line: <b>Label | type | pattern</b>. Types: text (default), amount, date, phone, number, regex. Ocula finds the label and reads the value after it (or on the next line). Examples:<br>PO No.<br>Delivery date | date<br>Claim amount | amount<br>Ref | regex | Ref[:\\s]+([A-Z0-9-]+)<br>Lines starting with # are ignored. No AI is used.",
+   "set_only_once": 0
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ]
+}

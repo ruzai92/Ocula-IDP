@@ -1,0 +1,18 @@
+include MANIFEST.in
+include requirements.txt
+include *.json
+include *.md
+include *.py
+include *.txt
+recursive-include ocula_idp *.css
+recursive-include ocula_idp *.csv
+recursive-include ocula_idp *.html
+recursive-include ocula_idp *.ico
+recursive-include ocula_idp *.js
+recursive-include ocula_idp *.json
+recursive-include ocula_idp *.md
+recursive-include ocula_idp *.png
+recursive-include ocula_idp *.py
+recursive-include ocula_idp *.svg
+recursive-include ocula_idp *.txt
+recursive-exclude ocula_idp *.pyc

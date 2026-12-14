@@ -1,0 +1,19 @@
+.DS_Store
+*.pyc
+*.egg-info
+*.swp
+tags
+ocula_idp/docs/current
+node_modules/
+ocula_idp/sample/
+samples/real/
+*.csv
+
+labels.json
+**/labels.json
+
+# internal planning and task notes: never commit
+PLAN*.md
+TASKS*.md
+TODO*.md
+NOTES*.md
